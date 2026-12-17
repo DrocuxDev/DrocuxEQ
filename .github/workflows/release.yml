@@ -1,0 +1,58 @@
+name: Build & Release DrocuxEQ APK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Run unit tests and build debug APK
+        run: ./gradlew testDebugUnitTest assembleDebug
+
+      - name: Prepare APK artifact
+        run: cp app/build/outputs/apk/debug/app-debug.apk DrocuxEQ-debug.apk
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DrocuxEQ-debug-apk
+          path: DrocuxEQ-debug.apk
+
+      - name: Publish GitHub Release with APK on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" DrocuxEQ-debug.apk --clobber
+          else
+            gh release create "$TAG" DrocuxEQ-debug.apk \
+              --title "DrocuxEQ $TAG" \
+              --notes "Compilación automática de DrocuxEQ $TAG (EQ DSP de 31 bandas ±12 dB, 5 efectos estilo FxSound, visualizador FFT y presets automáticos por dispositivo)."
+          fi

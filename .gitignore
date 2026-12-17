@@ -1,0 +1,29 @@
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+build/
+app/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local environment
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Build artifacts & signing keys
+*.apk
+*.ap_
+*.aab
+*.dex
+*.jks
+*.keystore
+
+# OS generated
+.DS_Store
+Thumbs.db
+desktop.ini
